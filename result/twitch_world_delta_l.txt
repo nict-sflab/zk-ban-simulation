@@ -1,0 +1,8 @@
+service: twitch
+period-period′: 90
+ΔL_diff(related-work)_mean: 100815.4641
+T_diff(related-work)_mean: 97.6383
+world enforcements: 43060622
+local enforcements: 6614328
+E: 6.51
+world ΔL: 656308.6713

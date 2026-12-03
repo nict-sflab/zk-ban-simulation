@@ -1,9 +1,10 @@
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
+import csv
 import sqlite3
 
 from sor.common import Event, PeriodRange
-from sor.params import BATCH_SIZE, DB_FILE
+from sor.params import AGGREGATION_OUTPUT_FILE, BATCH_SIZE, DB_FILE
 
 DBRow = tuple[str, str, str, str, str, str, str]
 
@@ -101,34 +102,34 @@ class EventInserter(SORDatabase):
         )
 
 
-class EventResultSelector(SORDatabase):
+class EventResultSelector:
+    def __init__(self, file_name: Path | str = AGGREGATION_OUTPUT_FILE):
+        with open(file_name, encoding="utf-8", newline="") as f:
+            reader = csv.reader(f)
+            next(reader)  # Header: revocation date, authentication date, count.
+            self.rows = [
+                (date.fromisoformat(revoke), date.fromisoformat(auth), int(count))
+                for revoke, auth, count in reader
+            ]
+
     def select_zkban_params(self, before: date, after: date):
         # zk-BAN ΔRL:
-        #   period′ <= periodRevoke < period
+        #   period′ - 1 <= periodRevoke < period - 1
         #   periodAuth <= period′
-        delta_l, t = self.db.execute(
-            """
-            SELECT COUNT(*), COUNT(DISTINCT periodAuth)
-            FROM events
-            WHERE periodRevoke >= ?
-                AND periodRevoke < ?
-                AND periodAuth <= ?
-            """,
-            (before, after, before),
-        ).fetchone()
-
-        return delta_l, t
+        return self._select_params(before, after, auth_end=before)
 
     def select_normal_params(self, before: date, after: date):
         # related-work diff:
-        #   period′ <= periodRevoke < period
-        delta_l, t = self.db.execute(
-            """
-            SELECT COUNT(*), COUNT(DISTINCT periodAuth)
-            FROM events
-            WHERE periodRevoke >= ?
-                AND periodRevoke < ?
-            """,
-            (before, after),
-        ).fetchone()
-        return delta_l, t
+        #   period′ - 1 <= periodRevoke < period - 1
+        return self._select_params(before, after)
+
+    def _select_params(self, before: date, after: date, auth_end: date | None = None):
+        revoke_start = before - timedelta(days=1)
+        revoke_end = after - timedelta(days=1)
+        delta_l = 0
+        auth_days = set()
+        for revoke, auth, count in self.rows:
+            if revoke_start <= revoke < revoke_end and (auth_end is None or auth <= auth_end):
+                delta_l += count
+                auth_days.add(auth)
+        return delta_l, len(auth_days)

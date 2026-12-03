@@ -1,0 +1,8 @@
+service: tiktok
+period-period′: 90
+ΔL_diff(related-work)_mean: 1502703.2919
+T_diff(related-work)_mean: 102.5708
+world enforcements: 319381377
+local enforcements: 1650106
+E: 194
+world ΔL: 291524438.6286

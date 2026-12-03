@@ -63,6 +63,9 @@ class SorFileStream:
 
     def files(self) -> Iterable[SorFile]:
         for current in self.range.range():
+            if current == date(2026, 8, 22):
+                continue
+
             file = SorFile(current, self.dir, self.template)
 
             yield file

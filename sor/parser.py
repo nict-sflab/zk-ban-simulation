@@ -34,7 +34,7 @@ class SORParser:
             periodRevoke=period_revoke,
             decision_text=self.decision_text(row),
             content_type="|".join(content_types),
-            content_types=content_types,
+            content_types=self.upper_values(row, CONTENT_TYPE_COL),
             account_decisions=account_decisions,
             provision_decisions=provision_decisions,
             excluded_decisions=excluded_decisions,

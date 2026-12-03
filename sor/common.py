@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 from datetime import date, timedelta
+from itertools import combinations
 from typing import Iterable
 
 from sor.params import *
@@ -21,7 +22,7 @@ class Event:
     # Pipe-separated content types found in content_type and content_type_other.
     content_type: str
 
-    # Normalized affected content types.
+    # Normalized content_type values, excluding free-text content_type_other.
     content_types: tuple[str, ...]
 
     # Normalized account-level decisions.
@@ -58,3 +59,16 @@ class PeriodRange:
         while current >= self.start:
             yield current
             current -= timedelta(days=PERIOD_UNIT)
+
+    def credential_windows(self, days: int | None = None) -> Iterable[tuple[date, date]]:
+        """Yield credential pairs whose revocation windows fit in [start, end].
+
+        Calendar windows are retained even when source files are missing.
+        """
+        periods = sorted(PeriodRange(
+            self.start + timedelta(days=1),
+            self.end + timedelta(days=2),
+        ).range())
+        for before, after in combinations(periods, 2):
+            if days is None or (after - before).days == days:
+                yield before, after

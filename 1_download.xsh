@@ -22,10 +22,6 @@ for file in stream.files():
     path = file.path()
 
     url = f"https://transparency.dsa.ec.europa.eu/explore-data/download/{name}"
-    if path.exists():
-        print(f"skip: {path}")
-        continue
-
     print(f"download: {url}")
     sleep 1
 

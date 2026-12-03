@@ -2,8 +2,7 @@ import sys
 sys.path.insert(0, '')
 
 from pathlib import Path
-from sor.params  import ZIP_FOLDER
-from sor.params import CSV_FOLDER
+from sor.params import CSV_FOLDER, ZIP_FOLDER, ZIP_NAME_FORMAT
 
 src = Path(ZIP_FOLDER)
 out = Path(CSV_FOLDER)
@@ -13,7 +12,7 @@ mkdir -p @(out)
 
 tasks = []
 
-for zip_path in src.rglob("*.zip"):
+for zip_path in src.rglob(ZIP_NAME_FORMAT.format("*")):
     tasks.append((zip_path, out / zip_path.stem))
 
 seen = set()

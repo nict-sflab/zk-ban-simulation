@@ -1,13 +1,24 @@
-PLATFORM = "twitch"
+import os
+
+PLATFORM = os.environ.get("PLATFORM", "twitch").lower()
+
 VERSION = "light"
 
-ANALYSIS_OUTPUT_FILE = "result.csv"
+ANALYSIS_OUTPUT_FILE = f"{PLATFORM}_result.csv"
+ANALYSIS_SUMMARY_FILE = f"{PLATFORM}_result_summary.csv"
+AGGREGATION_OUTPUT_FILE = f"{PLATFORM}_daily_counts.csv"
+ENFORCEMENT_OUTPUT_FILE = f"{PLATFORM}_enforcement.csv"
+WORLD_OUTPUT_FILE = f"{PLATFORM}_world_t.csv"
+WORLD_ENFORCEMENTS = {"twitch": 41843297 + 1217325, "tiktok": 118_618_399 + 22_226_542 + 3_728_628 + 147_716_518 + 23_875_879 + 3_215_411}
 
-ZIP_FOLDER = "./dsa_data"
-CSV_FOLDER = "./dsa_data_csv"
+# https://safety.twitch.tv/s/article/H2-2025-Transparency-Report?language=en_US
+# https://www.tiktok.com/safety/en/transparency/cg-report
 
-ANALYSIS_START = "2025-07-31"
-ANALYSIS_END = "2026-07-31"
+ZIP_FOLDER = f"./dsa_data_{PLATFORM}"
+CSV_FOLDER = f"./dsa_data_csv_{PLATFORM}"
+
+ANALYSIS_START = "2025-04-01"
+ANALYSIS_END = "2026-09-30"
 
 PERIOD_UNIT = 1
 
@@ -104,58 +115,9 @@ ACCOUNT_ACTION_KEYWORDS = (
 # Values treated as empty or missing in SOR fields.
 NULL_LIKE = {"", "[]", "null", "none", "nan", "na", "n/a", "undefined"}
 
-VIOLATION_COLS = (
-    "category",
-    "category_specification",
-    "illegal_content_legal_ground",
-    "illegal_content_explanation",
-    "incompatible_content_ground",
-    "incompatible_content_explanation",
-)
-
-CONTENT_REVOCATION_DECISIONS = {
-    "DECISION_VISIBILITY_CONTENT_REMOVED",
-    "DECISION_VISIBILITY_CONTENT_DISABLED",
+CONTENT_TARGET_TYPES = {
+    "CONTENT_TYPE_TEXT",
+    "CONTENT_TYPE_VIDEO",
+    "CONTENT_TYPE_IMAGE",
+    "CONTENT_TYPE_AUDIO",
 }
-
-ACCOUNT_STOP_PROVISION_DECISIONS = {
-    "DECISION_PROVISION_PARTIAL_SUSPENSION",
-}
-
-GOOD_CONTENT_KEYWORDS = (
-    "TEXT",
-    "POST",
-    "COMMENT",
-    "REPLY",
-    "SUBMISSION",
-    "VIDEO",
-    "IMAGE",
-    "PHOTO",
-    "AUDIO",
-    "LINK",
-    "MESSAGE",
-    "CHAT",
-    "PRIVATE_MESSAGE",
-    "DIRECT_MESSAGE",
-    "DM",
-)
-
-BAD_CONTENT_KEYWORDS = (
-    "OTHER",
-    "ACCOUNT",
-    "PROFILE",
-    "USER",
-    "SERVICE",
-    "PROVISION",
-    "CHANNEL",
-    "COMMUNITY",
-    "GROUP",
-    "PAGE",
-    "SHOP",
-    "PRODUCT",
-    "AD",
-    "ADS",
-    "ADVERTISEMENT",
-    "MONETARY",
-    "PAYMENT",
-)
